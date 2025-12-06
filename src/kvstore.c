@@ -3,6 +3,7 @@
 #include <string.h>
 #include "kvstore.h"
 #include "hash.h"
+#include "aof.h"
 
 // Create a new KV STORE/Hash Table
 HashTable *kv_create() {
@@ -37,6 +38,16 @@ void kv_insert(HashTable *table, const char *key, const char *value) {
         if (strcmp(current->key, key) == 0) {
             free(current->value);
             current->value = strdup(value);
+
+             // AOF logging 
+            AOFState *aof = table->userdata;
+            if (aof && aof->enabled) {
+                char buf[512];
+                snprintf(buf, sizeof(buf), "SET %s %s", key, value);
+                aof_append(aof, buf);
+            }
+
+
             return;
         }
         current = current->next;
@@ -47,6 +58,16 @@ void kv_insert(HashTable *table, const char *key, const char *value) {
     new_entry->value = strdup(value);
     new_entry->next = table->buckets[index];
     table->buckets[index] = new_entry;
+
+    // AOF Logging - first entry in the bucket
+    AOFState *aof = table->userdata;
+    if (aof && aof->enabled) {
+        char buf[512];
+        snprintf(buf, sizeof(buf), "SET %s %s", key, value);
+        aof_append(aof, buf);
+    }
+
+
 }
 
 // Get value for a given key
@@ -76,6 +97,13 @@ void kv_delete(HashTable *table, const char *key) {
                 table->buckets[index] = current->next;
             } else {
                 prev->next = current->next;
+            }
+            // AOF Logging
+            AOFState *aof = table->userdata;
+            if (aof && aof->enabled) {
+                char buf[512];
+                snprintf(buf, sizeof(buf), "DEL %s", key);
+                aof_append(aof, buf);
             }
             free(current->key);
             free(current->value);

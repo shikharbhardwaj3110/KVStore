@@ -1,0 +1,6 @@
+SET name Shikhar
+SET lastname Bhardwaj
+DEL lastname
+DEL name
+SET name Bob
+SET name BRUH

@@ -18,6 +18,7 @@ typedef struct Entry {
 typedef struct HashTable {
     // Each bucket is a ptr to first element in the list
     Entry *buckets[TABLE_SIZE];  
+    void *userdata;   // Persistenc/fsync permissions
 } HashTable;
 
 // Core KV store functions

@@ -4,7 +4,7 @@ INCLUDES = -Iinclude
 
 BUILD = build
 
-SRC = src/main.c src/kvstore.c src/hash.c
+SRC = src/main.c src/kvstore.c src/hash.c src/aof.c
 OBJ = $(patsubst src/%.c, $(BUILD)/%.o, $(SRC))
 
 TARGET = kvstore
